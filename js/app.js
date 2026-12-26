@@ -546,6 +546,20 @@
   installHint();
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const sw = navigator.serviceWorker;
+    const updating = !!sw.controller;     // faux à la toute première visite
+    let updated = false;
+    // recharge pour afficher la nouvelle version, mais jamais en pleine partie
+    const applyUpdate = () => {
+      if (updated && $('#screen-home').classList.contains('active') && $('#front-stage').classList.contains('hidden')) location.reload();
+    };
+    sw.addEventListener('controllerchange', () => { updated = updating; applyUpdate(); });
+    window.addEventListener('load', () => sw.register('sw.js').catch(() => {}));
+    // l'app installée reste souvent ouverte en arrière-plan : on vérifie aussi quand on y revient
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      applyUpdate();
+      sw.getRegistration().then(reg => reg && reg.update()).catch(() => {});
+    });
   }
 })();

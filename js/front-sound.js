@@ -101,20 +101,30 @@
         ctx = new (window.AudioContext || window.webkitAudioContext)();
         kit = makeKit(ctx);
       }
-      ctx.resume().catch(() => {});
+      wake();
     } catch { ctx = kit = null; }
   }
-  // rend la main aux autres apps (musique, podcast) quand on ne joue plus
+  // iOS interrompt le son (demande d'autorisation, appel, changement d'app) sans toujours le relancer
+  const wake = () => ctx.resume().catch(() => {});
+
+  // rend la main aux autres apps (musique, podcast) quand on ne joue plus ;
+  // on repart d'un contexte neuf ensuite, plus sûr sur iOS que d'en réveiller un ancien
   function sleep() {
     stopMusic();
-    if (ctx) ctx.suspend().catch(() => {});
+    if (ctx) ctx.close().catch(() => {});
+    ctx = kit = null;
   }
 
   function play(name, arg) {
-    if (on.sound && kit && ctx.state === 'running') kit[name](ctx.currentTime + 0.01, arg);
+    if (!on.sound || !kit) return;
+    const now = () => kit && kit[name](ctx.currentTime + 0.01, arg);
+    if (ctx.state === 'running') { now(); return; }
+    const asked = Date.now();
+    wake().then(() => { if (ctx && ctx.state === 'running' && Date.now() - asked < 400) now(); });
   }
 
   function scheduleMusic() {
+    if (!document.hidden && ctx.state !== 'running') wake();
     if (ctx.state !== 'running') return;
     if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.05;
     while (nextAt < ctx.currentTime + 0.2) {
@@ -133,7 +143,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (!ctx || !musicTimer) return;
-    if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
+    if (document.hidden) ctx.suspend().catch(() => {}); else wake();
   });
 
   self.FrontSound = { on, unlock, sleep, play, startMusic, stopMusic, hurry, makeKit };

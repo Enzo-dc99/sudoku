@@ -127,6 +127,7 @@ serve.js                 serveur statique local
 ## Mettre à jour l'app installée
 
 Après modification des fichiers, incrémenter `VERSION` dans [sw.js](sw.js)
-(`sudoku-v4` → `sudoku-v5`) et republier : l'ancien cache est purgé au prochain lancement.
+(`sudoku-v5` → `sudoku-v6`) et republier : l'app télécharge la nouvelle version complète au
+lancement suivant (ou quand on y revient), puis se recharge seule depuis l'accueil.
 
 Pour régénérer les icônes : `node tools/make-icons.js`.

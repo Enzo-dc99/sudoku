@@ -138,6 +138,7 @@
     const D = window.DeviceOrientationEvent;
     if (D && D.requestPermission) {
       try { await D.requestPermission(); } catch { /* refusé : on joue en touchant l'écran */ }
+      if (phase !== 'idle') S.unlock();
     }
     if (phase !== 'idle') window.addEventListener('deviceorientation', onTilt);
   }
@@ -396,7 +397,7 @@
       if (b) startMatch(b.dataset.deck);
     });
     $('#front-stage').addEventListener('click', e => {
-      if (phase === 'ready' && !e.target.closest('#front-quit')) countdown();
+      if (phase === 'ready' && !e.target.closest('#front-quit')) { S.unlock(); countdown(); }
     });
     $('#front-found').addEventListener('click', () => answer('found'));
     $('#front-pass').addEventListener('click', () => answer('pass'));
