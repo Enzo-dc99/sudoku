@@ -1,5 +1,5 @@
 /* Service worker : le jeu fonctionne entièrement hors ligne. */
-const VERSION = 'sudoku-v7';
+const VERSION = 'sudoku-v8';
 const ASSETS = [
   './',
   './index.html',

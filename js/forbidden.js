@@ -1,10 +1,11 @@
 /* Moteur « Mots interdits » : cartes et calcul des points.
    Une carte = « mot : mots interdits », du plus évident au moins évident
-   (la version facile ne garde que les trois premiers). */
+   (la version facile ne garde que les trois premiers).
+   Cartes rangées par langue : pour en ajouter une, compléter cards.xx de chaque thème. */
 
 (() => {
   const DECKS = [
-    { key: 'daily', icon: '🏠', label: 'Quotidien', cards: `
+    { key: 'daily', icon: '🏠', label: 'Quotidien', cards: { fr: `
 Parapluie : averse, mouillé, ouvrir, abriter, temps
 Réveil : matin, sonner, dormir, heure, lit
 Aspirateur : ménage, poussière, sol, bruit, nettoyer
@@ -34,8 +35,38 @@ Pyjama : dormir, nuit, lit, vêtement, coucher
 Photo : appareil, image, sourire, selfie, album
 École : élève, professeur, classe, apprendre, cartable
 Argent : payer, banque, billet, pièce, riche
-Déménagement : carton, maison, camion, meubles, changer` },
-    { key: 'food', icon: '🍕', label: 'À table', cards: `
+Déménagement : carton, maison, camion, meubles, changer`, en: `
+Umbrella : rain, wet, open, handle, weather
+Alarm clock : morning, wake up, ring, sleep, snooze
+Vacuum cleaner : dust, floor, carpet, noise, suck
+Mirror : reflection, look, glass, bathroom, face
+Suitcase : travel, pack, clothes, airport, wheels
+Key : lock, door, open, car, ring
+Glasses : eyes, see, nose, lenses, read
+Pillow : head, bed, sleep, feathers, soft
+Traffic jam : cars, road, stuck, honk, slow
+Birthday : cake, candles, present, age, party
+Wedding : bride, ring, church, dress, marry
+Remote control : TV, button, channel, couch, volume
+Elevator : up, down, floor, stairs, building
+Toothpaste : brush, mint, tube, mouth, white
+Trash can : garbage, throw, bag, waste, bin
+Password : secret, computer, login, account, letters
+Baby : child, diaper, born, cry, bottle
+Hairdresser : cut, scissors, salon, shampoo, barber
+Laundry : clothes, wash, machine, dry, dirty
+Mailman : letter, deliver, box, post office, dog
+Phone : call, mobile, screen, number, text
+Sock : foot, shoe, pair, wool, hole
+Candle : flame, wax, light, birthday, blow
+Neighbor : next door, house, street, live, fence
+Vacation : summer, travel, beach, work, relax
+Pajamas : sleep, night, bed, wear, clothes
+Photo : camera, picture, smile, selfie, album
+School : student, teacher, learn, class, homework
+Money : pay, bank, cash, rich, dollar
+Moving day : boxes, house, truck, furniture, new` } },
+    { key: 'food', icon: '🍕', label: 'À table', cards: { fr: `
 Pizza : Italie, fromage, tomate, four, part
 Croissant : boulangerie, beurre, petit-déjeuner, viennoiserie, lune
 Chocolat : cacao, noir, tablette, Pâques, sucré
@@ -65,8 +96,38 @@ Restaurant : manger, serveur, menu, addition, chef
 Pique-nique : nappe, herbe, sandwich, panier, dehors
 Carotte : orange, lapin, légume, râpée, bonhomme de neige
 Ratatouille : légumes, courgette, rat, Provence, aubergine
-Galette des rois : fève, couronne, janvier, frangipane, part` },
-    { key: 'nature', icon: '🦊', label: 'Animaux et nature', cards: `
+Galette des rois : fève, couronne, janvier, frangipane, part`, en: `
+Pizza : Italy, cheese, tomato, slice, pepperoni
+Croissant : France, bakery, butter, breakfast, pastry
+Chocolate : cocoa, sweet, dark, bar, Easter
+Peanut butter : jelly, sandwich, spread, jar, nuts
+Pancake : breakfast, syrup, flat, flip, stack
+Banana : yellow, fruit, monkey, peel, split
+Coffee : drink, cup, morning, beans, caffeine
+Strawberry : red, fruit, cream, jam, summer
+Sushi : Japan, fish, rice, raw, chopsticks
+Egg : chicken, shell, yolk, breakfast, omelet
+Sandwich : bread, slices, lunch, ham, cheese
+Ice cream : cold, cone, scoop, vanilla, summer
+Onion : cry, peel, vegetable, rings, layers
+Champagne : bubbles, bottle, celebrate, cork, New Year
+Ketchup : red, tomato, fries, sauce, bottle
+Popcorn : movie, kernel, butter, microwave, snack
+Turkey : Thanksgiving, bird, stuffing, gobble, November
+Honey : bee, hive, sweet, bear, sticky
+Taco : Mexico, shell, Tuesday, beef, salsa
+Lemon : yellow, sour, juice, citrus, lime
+French fries : potatoes, ketchup, salt, burger, fast food
+Lobster : red, sea, claws, expensive, butter
+Cheese : milk, mouse, yellow, pizza, France
+Wine : red, grapes, bottle, glass, alcohol
+Barbecue : grill, meat, summer, backyard, ribs
+Restaurant : eat, waiter, menu, chef, table
+Picnic : blanket, basket, park, outside, ants
+Carrot : orange, rabbit, vegetable, snowman, eyes
+Spaghetti : pasta, Italy, meatballs, sauce, long
+Donut : hole, glaze, police, round, sugar` } },
+    { key: 'nature', icon: '🦊', label: 'Animaux et nature', cards: { fr: `
 Éléphant : trompe, gros, Afrique, gris, défenses
 Girafe : cou, long, taches, Afrique, haut
 Pingouin : banquise, froid, noir et blanc, oiseau, pôle
@@ -96,8 +157,38 @@ Vache : lait, ferme, meuh, herbe, fromage
 Hérisson : piquants, boule, route, jardin, petit
 Tremblement de terre : secousse, séisme, bouger, Richter, catastrophe
 Désert : sable, chaud, chameau, Sahara, dune
-Chauve-souris : nuit, voler, vampire, grotte, tête en bas` },
-    { key: 'places', icon: '🗼', label: 'Lieux et voyages', cards: `
+Chauve-souris : nuit, voler, vampire, grotte, tête en bas`, en: `
+Elephant : trunk, big, Africa, gray, memory
+Giraffe : neck, long, tall, Africa, spots
+Penguin : ice, black and white, bird, Antarctica, waddle
+Shark : teeth, ocean, fin, Jaws, attack
+Butterfly : caterpillar, wings, insect, colorful, cocoon
+Bee : honey, sting, hive, buzz, yellow
+Cat : meow, pet, mouse, whiskers, purr
+Spider : web, eight, legs, scary, insect
+Kangaroo : Australia, pouch, jump, hop, boxing
+Mosquito : bite, blood, itch, summer, insect
+Wolf : pack, howl, moon, dog, wild
+Rooster : chicken, morning, crow, farm, male
+Turtle : slow, shell, hare, green, ninja
+Dinosaur : extinct, Jurassic, T-Rex, fossil, giant
+Unicorn : horse, horn, magic, rainbow, myth
+Chameleon : color, change, lizard, tongue, hide
+Rainbow : colors, sky, sun, seven, gold
+Volcano : lava, erupt, mountain, hot, ash
+Snow : white, winter, cold, flake, ski
+Thunderstorm : lightning, rain, loud, clouds, weather
+Moon : night, sky, Armstrong, full, stars
+Forest : trees, woods, green, hike, bear
+Cactus : desert, plant, spikes, water, green
+Sunflower : yellow, seeds, tall, Van Gogh, plant
+Squirrel : nuts, tree, tail, acorn, climb
+Cow : milk, farm, moo, beef, grass
+Skunk : smell, stink, spray, black and white, stripe
+Earthquake : shake, ground, Richter, disaster, California
+Desert : sand, hot, camel, dry, Sahara
+Bat : night, fly, vampire, cave, upside down` } },
+    { key: 'places', icon: '🗼', label: 'Lieux et voyages', cards: { fr: `
 Plage : sable, mer, vacances, soleil, serviette
 Tour Eiffel : Paris, haute, monument, fer, Gustave
 Hôpital : malade, médecin, urgences, infirmière, soigner
@@ -127,8 +218,38 @@ Croisière : bateau, mer, paquebot, vacances, escale
 Île déserte : seul, mer, naufrage, Robinson, palmier
 Autoroute : voiture, vitesse, péage, vacances, aire
 Pharmacie : médicament, croix verte, malade, ordonnance, santé
-Bretagne : crêpe, région, pluie, cidre, ouest` },
-    { key: 'work', icon: '⚽', label: 'Métiers et sports', cards: `
+Bretagne : crêpe, région, pluie, cidre, ouest`, en: `
+Beach : sand, ocean, sun, swim, towel
+Eiffel Tower : Paris, France, tall, monument, iron
+Hospital : doctor, nurse, sick, emergency, patient
+Airport : plane, fly, travel, gate, luggage
+Movie theater : film, screen, popcorn, watch, seats
+Prison : jail, criminal, bars, cell, guard
+Museum : art, paintings, exhibit, history, visit
+Swimming pool : water, dive, chlorine, summer, lifeguard
+Egypt : pyramids, pharaoh, Nile, mummy, desert
+New York : city, Statue of Liberty, Manhattan, taxi, Big Apple
+Japan : Tokyo, sushi, Asia, samurai, anime
+Venice : gondola, canal, Italy, water, boats
+Hollywood : movies, stars, Los Angeles, sign, famous
+Castle : king, queen, knight, tower, moat
+Lighthouse : sea, ships, tower, coast, beam
+Cemetery : dead, graves, buried, tombstone, funeral
+Campground : tent, fire, marshmallows, outdoors, sleeping bag
+Subway : train, underground, station, New York, sandwich
+Ski resort : snow, mountain, winter, slope, lift
+Library : books, read, quiet, borrow, shelves
+Zoo : animals, cage, lion, visit, kids
+Las Vegas : casino, gambling, Nevada, Elvis, desert
+Amusement park : roller coaster, rides, fun, Disney, tickets
+London : England, Big Ben, queen, bus, Thames
+Passport : travel, border, country, photo, stamp
+Cruise ship : boat, ocean, vacation, captain, deck
+Desert island : alone, palm tree, shipwreck, stranded, coconut
+Highway : cars, fast, drive, road, exit
+Pharmacy : medicine, drugs, prescription, pills, sick
+Hawaii : island, volcano, surf, Pacific, aloha` } },
+    { key: 'work', icon: '⚽', label: 'Métiers et sports', cards: { fr: `
 Pompier : feu, camion, rouge, sirène, échelle
 Boulanger : pain, baguette, four, farine, croissant
 Dentiste : dents, carie, bouche, mal, roulette
@@ -158,8 +279,38 @@ Danse : musique, bouger, ballet, pas, boîte de nuit
 Échecs : roi, plateau, pion, mat, stratégie
 Karaoké : chanter, micro, paroles, écran, Japon
 Parachute : sauter, avion, tomber, toile, vide
-Bricolage : marteau, réparer, outils, perceuse, dimanche` },
-    { key: 'pop', icon: '🌟', label: 'Pop culture', cards: `
+Bricolage : marteau, réparer, outils, perceuse, dimanche`, en: `
+Firefighter : hose, truck, red, siren, burn
+Baker : bread, oven, flour, cake, dough
+Dentist : teeth, cavity, mouth, drill, pain
+Astronaut : space, rocket, moon, NASA, planet
+Magician : rabbit, hat, trick, wand, cards
+Police officer : arrest, thief, handcuffs, badge, uniform
+Teacher : school, student, class, learn, homework
+Clown : circus, red nose, funny, makeup, scary
+Spy : secret, James Bond, agent, mission, undercover
+Farmer : tractor, cow, field, crops, barn
+Pilot : plane, fly, cockpit, captain, airport
+Referee : whistle, game, rules, card, stripes
+Soccer : ball, goal, kick, Messi, World Cup
+Tennis : racket, ball, net, Wimbledon, court
+Basketball : hoop, dunk, NBA, Jordan, dribble
+Judo : belt, Japan, martial art, throw, mat
+Baseball : bat, pitcher, home run, glove, diamond
+Cycling : bike, wheels, Tour de France, helmet, pedal
+Golf : club, hole, green, Tiger Woods, tee
+Boxing : gloves, ring, punch, fight, knockout
+Marathon : run, long, miles, race, twenty-six
+Olympics : medal, rings, torch, sports, four years
+Rock climbing : wall, rope, mountain, up, harness
+Surfing : wave, board, ocean, beach, stand
+Yoga : pose, stretch, mat, breathe, relax
+Dancing : music, move, ballet, club, steps
+Chess : king, queen, board, checkmate, pawn
+Karaoke : sing, microphone, lyrics, bar, song
+Skydiving : parachute, plane, jump, fall, air
+Bowling : pins, strike, ball, alley, shoes` } },
+    { key: 'pop', icon: '🌟', label: 'Pop culture', cards: { fr: `
 Harry Potter : sorcier, lunettes, Poudlard, baguette, cicatrice
 Titanic : bateau, iceberg, couler, DiCaprio, film
 Astérix : Gaulois, Obélix, potion, Romains, moustache
@@ -189,24 +340,55 @@ Le Petit Prince : mouton, rose, renard, Saint-Exupéry, planète
 Tintin : Milou, Haddock, reporter, Hergé, bande dessinée
 Sherlock Holmes : détective, Watson, pipe, Londres, enquête
 Eurovision : chanson, Europe, concours, pays, points
-Koh-Lanta : aventurier, île, poteaux, Denis Brogniart, totem` },
+Koh-Lanta : aventurier, île, poteaux, Denis Brogniart, totem`, en: `
+Harry Potter : wizard, glasses, Hogwarts, wand, scar
+Titanic : ship, iceberg, sink, DiCaprio, movie
+Superman : cape, Clark Kent, fly, Krypton, hero
+Napoleon : emperor, France, short, Waterloo, hat
+Santa Claus : presents, red, beard, reindeer, Christmas
+Batman : Robin, Gotham, Joker, cave, hero
+Mickey Mouse : Disney, ears, Minnie, cartoon, Donald
+Super Mario : plumber, Nintendo, mustache, mushroom, Luigi
+Pikachu : Pokémon, yellow, Ash, electric, thunder
+Star Wars : Darth Vader, lightsaber, space, Yoda, Force
+James Bond : spy, 007, agent, martini, British
+Elvis Presley : king, rock and roll, Graceland, singer, hips
+Taylor Swift : singer, Eras Tour, country, blonde, album
+Mona Lisa : painting, Louvre, Leonardo da Vinci, smile, Paris
+Cleopatra : Egypt, queen, Caesar, pharaoh, snake
+Cinderella : slipper, midnight, ball, pumpkin, princess
+Pinocchio : nose, lie, wood, Geppetto, puppet
+Dracula : vampire, blood, fangs, Transylvania, bite
+Barbie : doll, Ken, pink, blonde, toy
+Lego : bricks, build, toy, step, Denmark
+Netflix : series, movie, watch, subscription, streaming
+Instagram : photo, social media, stories, followers, influencer
+Michael Jackson : Thriller, moonwalk, king of pop, glove, singer
+Beyoncé : singer, Jay-Z, Destiny’s Child, Single Ladies, queen
+Frozen : Elsa, Disney, Olaf, Let It Go, ice
+The Simpsons : Homer, Bart, yellow, cartoon, Springfield
+Shrek : ogre, green, donkey, swamp, Fiona
+Sherlock Holmes : detective, Watson, pipe, London, mystery
+Friends : Rachel, Ross, sitcom, Central Perk, New York
+Spider-Man : web, Peter Parker, Marvel, climb, hero` } },
   ];
+  const LANGS = ['fr', 'en'];
   const MIX = { key: 'mix', icon: '🔀', label: 'Tout mélanger' };
 
-  for (const d of DECKS) {
-    d.cards = d.cards.trim().split('\n').map(line => {
-      const at = line.indexOf(' : ');
-      return { word: line.slice(0, at), forbidden: line.slice(at + 3).split(', ') };
-    });
-  }
+  const parse = text => text.trim().split('\n').map(line => {
+    const at = line.indexOf(' : ');
+    return { word: line.slice(0, at), forbidden: line.slice(at + 3).split(', ') };
+  });
+  for (const d of DECKS) for (const lang of LANGS) d.cards[lang] = parse(d.cards[lang]);
 
   const getDeck = key => key === MIX.key ? MIX : DECKS.find(d => d.key === key);
-  const cardsOf = key => key === MIX.key ? DECKS.flatMap(d => d.cards) : getDeck(key).cards;
+  const cardsOf = (key, lang) =>
+    key === MIX.key ? DECKS.flatMap(d => d.cards[lang]) : getDeck(key).cards[lang];
 
   const POINTS = { found: 1, pass: 0, forbidden: -1 };
   const scoreOf = results => results.reduce((sum, r) => sum + POINTS[r.kind], 0);
 
-  const ForbiddenEngine = { DECKS, MIX, getDeck, cardsOf, scoreOf };
+  const ForbiddenEngine = { DECKS, MIX, LANGS, getDeck, cardsOf, scoreOf };
 
   if (typeof self !== 'undefined') self.ForbiddenEngine = ForbiddenEngine;
   if (typeof module !== 'undefined' && module.exports) module.exports = ForbiddenEngine;

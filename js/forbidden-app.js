@@ -16,8 +16,8 @@
   };
 
   /* ---------- État ---------- */
-  const settings = { time: 60, count: 2, names: [], words: 5, sound: true, music: true };
-  let match = null;          // { deck, time, words, teams, turns } : les équipes passent dans l'ordre
+  const settings = { time: 60, count: 2, names: [], words: 5, lang: 'en', sound: true, music: true };
+  let match = null;          // { deck, lang, time, words, teams, turns } : les équipes passent dans l'ordre
   let turn = null;           // tour en cours ou dernier tour joué
   let playing = false;
   let tickHandle = null, lastTick = 0, shownAt = 0, wakeLock = null;
@@ -50,25 +50,32 @@
   function releaseAwake() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
 
   /* ---------- Pioche : les cartes jamais vues d'abord ---------- */
+  // cartes vues, par langue ; la première version ne gardait qu'une liste, en français
+  function loadSeen() {
+    const all = loadJSON(SEEN_KEY, {});
+    return Array.isArray(all) ? { fr: all } : all;
+  }
   function drawQueue(deck) {
-    const cards = E.cardsOf(deck), words = cards.map(c => c.word);
-    let seen = loadJSON(SEEN_KEY, []);
+    const cards = E.cardsOf(deck, match.lang), words = cards.map(c => c.word);
+    const all = loadSeen();
+    let seen = all[match.lang] || [];
     // catégorie épuisée : ses cartes redeviennent disponibles
     if (words.every(w => seen.includes(w))) {
       seen = seen.filter(w => !words.includes(w));
-      saveJSON(SEEN_KEY, seen);
+      saveJSON(SEEN_KEY, { ...all, [match.lang]: seen });
     }
     return self.FrontEngine.drawOrder(words, seen).map(w => cards.find(c => c.word === w));
   }
   function markSeen(word) {
-    const seen = loadJSON(SEEN_KEY, []);
-    if (!seen.includes(word)) saveJSON(SEEN_KEY, [...seen, word]);
+    const all = loadSeen(), seen = all[match.lang] || [];
+    if (!seen.includes(word)) saveJSON(SEEN_KEY, { ...all, [match.lang]: [...seen, word] });
   }
 
   /* ---------- Déroulement ---------- */
   function startMatch(deck) {
     match = {
       deck,
+      lang: settings.lang,
       time: settings.time,
       words: settings.words,
       teams: Array.from({ length: settings.count }, (_, i) => nameOf(i)),
@@ -93,6 +100,7 @@
     S.startMusic();
     keepAwake();
     $('#forb-team').textContent = match.teams[turn.team];
+    $('#forb-card').lang = match.lang;
     showScreen('screen-forb-play');
     lastTick = Date.now();
     tickHandle = setInterval(tick, 100);
@@ -243,6 +251,7 @@
     if (s.time >= TIME.min && s.time <= TIME.max) settings.time = s.time;
     if (s.count >= TEAMS.min && s.count <= TEAMS.max) settings.count = s.count;
     if (Array.isArray(s.names)) settings.names = s.names;
+    if (E.LANGS.includes(s.lang)) settings.lang = s.lang;
     if (s.words === 3 || s.words === 5) settings.words = s.words;
     for (const key of ['sound', 'music']) if (typeof s[key] === 'boolean') settings[key] = s[key];
   }
@@ -261,6 +270,7 @@
     $('#forb-teams-value').textContent = settings.count;
     $('#forb-teams-less').disabled = settings.count <= TEAMS.min;
     $('#forb-teams-more').disabled = settings.count >= TEAMS.max;
+    document.querySelectorAll('#forb-lang [data-lang]').forEach(b => b.setAttribute('aria-checked', b.dataset.lang === settings.lang));
     document.querySelectorAll('#forb-words [data-n]').forEach(b => b.setAttribute('aria-checked', +b.dataset.n === settings.words));
     $('#forb-sound').setAttribute('aria-checked', settings.sound);
     $('#forb-music').setAttribute('aria-checked', settings.music);
@@ -298,6 +308,7 @@
     on('#forb-time-more', () => step('time', TIME.step, TIME));
     on('#forb-teams-less', () => step('count', -1, TEAMS));
     on('#forb-teams-more', () => step('count', 1, TEAMS));
+    on('#forb-lang', e => { const b = e.target.closest('[data-lang]'); if (b) change('lang', b.dataset.lang); });
     on('#forb-words', e => { const b = e.target.closest('[data-n]'); if (b) change('words', +b.dataset.n); });
     on('#forb-sound', () => change('sound', !settings.sound));
     on('#forb-music', () => change('music', !settings.music));

@@ -63,7 +63,7 @@ Un adversaire surveille l'écran et buzze en cas d'erreur.
 - **Points** : trouvé +1, interdit −1, passer 0 ; corrigeables à la fin du tour.
 - **Réglages** : temps par tour (0:30 à 5:00), 2 à 6 équipes nommées, 5 mots interdits par
   carte ou 3 (facile), sons et musique.
-- **180 cartes en français**, 6 catégories plus « Tout mélanger », dans
+- **180 cartes en anglais** (par défaut) **et 180 en français**, 6 catégories plus « Tout mélanger », dans
   [js/forbidden.js](js/forbidden.js). Une carte vue ne revient qu'une fois la catégorie épuisée.
 - Clavier sur ordinateur : `→` (trouvé), `↓` (passer), `←` (interdit), `Échap` (terminer).
 
@@ -141,7 +141,7 @@ serve.js                 serveur statique local
 ## Mettre à jour l'app installée
 
 Après modification des fichiers, incrémenter `VERSION` dans [sw.js](sw.js)
-(`sudoku-v7` → `sudoku-v8`) et republier : l'app télécharge la nouvelle version complète au
+(`sudoku-v8` → `sudoku-v9`) et republier : l'app télécharge la nouvelle version complète au
 lancement suivant (ou quand on y revient), puis se recharge seule depuis l'accueil.
 
 Pour régénérer les icônes : `node tools/make-icons.js`.
