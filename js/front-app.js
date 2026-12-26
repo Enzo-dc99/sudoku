@@ -12,8 +12,8 @@
   const HOLD_MS = 700;       // temps à tenir le téléphone droit pour lancer le décompte
 
   /* ---------- État ---------- */
-  const settings = { time: 60, count: 2, names: [], sound: true, music: true };   // names garde aussi les joueurs retirés
-  let match = null;          // { deck, time, players, rounds } : les joueurs passent dans l'ordre
+  const settings = { time: 60, count: 2, names: [], sound: true, music: true, lang: 'en' };   // names garde aussi les joueurs retirés
+  let match = null;          // { deck, lang, time, players, rounds } : les joueurs passent dans l'ordre
   let round = null;          // tour en cours ou dernier tour joué
   let phase = 'idle';        // idle, ready, count, play, flash
   let detector = null;
@@ -47,20 +47,20 @@
 
   /* ---------- Mots déjà vus ---------- */
   function drawQueue(deck) {
-    const words = E.wordsOf(deck);
+    const words = E.wordsOf(deck, match.lang);
     const all = loadJSON(SEEN_KEY, {});
-    let seen = all[E.LANG] || [];
+    let seen = all[match.lang] || [];
     // catégorie épuisée : ses mots redeviennent disponibles
     if (words.every(w => seen.includes(w))) {
       seen = seen.filter(w => !words.includes(w));
-      saveJSON(SEEN_KEY, { ...all, [E.LANG]: seen });
+      saveJSON(SEEN_KEY, { ...all, [match.lang]: seen });
     }
     return E.drawOrder(words, seen);
   }
   function markSeen(word) {
     const all = loadJSON(SEEN_KEY, {});
-    const seen = all[E.LANG] || [];
-    if (!seen.includes(word)) saveJSON(SEEN_KEY, { ...all, [E.LANG]: [...seen, word] });
+    const seen = all[match.lang] || [];
+    if (!seen.includes(word)) saveJSON(SEEN_KEY, { ...all, [match.lang]: [...seen, word] });
   }
 
   /* ---------- Affichage de la manche ---------- */
@@ -86,6 +86,7 @@
   }
 
   function show(text, foot = '', mood = '') {
+    $('#front-text').lang = phase === 'play' ? match.lang : 'fr';
     $('#front-stage').classList.toggle('found', mood === 'found');
     $('#front-stage').classList.toggle('pass', mood === 'pass');
     $('#front-text').textContent = text;
@@ -117,6 +118,7 @@
   function startMatch(deck) {
     match = {
       deck,
+      lang: settings.lang,
       time: settings.time,
       players: Array.from({ length: settings.count }, (_, i) => nameOf(i)),
       rounds: [],
@@ -324,6 +326,7 @@
     if (s.time >= TIME.min && s.time <= TIME.max) settings.time = s.time;
     if (s.count >= PLAYERS.min && s.count <= PLAYERS.max) settings.count = s.count;
     if (Array.isArray(s.names)) settings.names = s.names;
+    if (E.LANGS.includes(s.lang)) settings.lang = s.lang;
     for (const key of ['sound', 'music']) {
       if (typeof s[key] === 'boolean') settings[key] = s[key];
       S.on[key] = settings[key];
@@ -347,7 +350,14 @@
     }
   }
 
+  function setLang(lang) {
+    settings.lang = lang;
+    saveJSON(SETTINGS_KEY, settings);
+    renderSettings();
+  }
+
   function renderSettings() {
+    document.querySelectorAll('#front-lang [data-lang]').forEach(b => b.setAttribute('aria-checked', b.dataset.lang === settings.lang));
     $('#front-sound').setAttribute('aria-checked', settings.sound);
     $('#front-music').setAttribute('aria-checked', settings.music);
     $('#front-time-value').textContent = fmtTime(settings.time);
@@ -390,6 +400,10 @@
     $('#front-time-more').addEventListener('click', () => changeSetting('time', TIME.step, TIME));
     $('#front-players-less').addEventListener('click', () => changeSetting('count', -1, PLAYERS));
     $('#front-players-more').addEventListener('click', () => changeSetting('count', 1, PLAYERS));
+    $('#front-lang').addEventListener('click', e => {
+      const b = e.target.closest('[data-lang]');
+      if (b) setLang(b.dataset.lang);
+    });
     $('#front-sound').addEventListener('click', () => toggleSetting('sound'));
     $('#front-music').addEventListener('click', () => toggleSetting('music'));
     $('#front-decks').addEventListener('click', e => {

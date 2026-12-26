@@ -84,6 +84,13 @@
     <h2 class="section-title">Réglages</h2>
     <div class="front-settings">
       <div class="setting">
+        <span id="front-lang-label">Langue des mots</span>
+        <div id="front-lang" class="segment" role="radiogroup" aria-labelledby="front-lang-label">
+          <button role="radio" data-lang="fr" aria-checked="false">Français</button>
+          <button role="radio" data-lang="en" aria-checked="true">Anglais</button>
+        </div>
+      </div>
+      <div class="setting">
         <span>Temps par joueur</span>
         <div class="stepper">
           <button id="front-time-less" aria-label="Moins de temps">−</button>
@@ -110,7 +117,7 @@
       </div>
     </div>
 
-    <h2 class="section-title">Catégorie <span class="lang-note">mots en anglais</span></h2>
+    <h2 class="section-title">Catégorie</h2>
     <div id="front-decks" class="deck-grid"></div>
 
     <details class="rules">

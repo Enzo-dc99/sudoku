@@ -44,8 +44,8 @@ Un joueur pose le téléphone sur son front ; les autres lui font deviner un max
 avant la fin du temps. Écran penché vers le sol : trouvé. Vers le plafond : passer.
 
 - **Réglages** : temps par joueur (0:30 à 5:00), 1 à 10 joueurs, un nom par joueur.
-- **11 catégories** plus « Tout mélanger » (qui exclut « À mimer »). Mots en anglais pour
-  l'instant ; les listes sont rangées par langue dans [js/front.js](js/front.js).
+- **11 catégories** plus « Tout mélanger » (qui exclut « À mimer »). **Mots en français ou en
+  anglais**, au choix ; les listes sont rangées par langue dans [js/front.js](js/front.js).
 - Chacun joue à son tour, puis classement ; les scores s'additionnent d'une manche à l'autre.
 - **Sons et musique**, réglables séparément : décompte, réponses (plus aiguës quand on les
   enchaîne), tic-tac des 10 dernières secondes, gong, fanfare du classement.
@@ -127,7 +127,7 @@ serve.js                 serveur statique local
 ## Mettre à jour l'app installée
 
 Après modification des fichiers, incrémenter `VERSION` dans [sw.js](sw.js)
-(`sudoku-v5` → `sudoku-v6`) et republier : l'app télécharge la nouvelle version complète au
+(`sudoku-v6` → `sudoku-v7`) et republier : l'app télécharge la nouvelle version complète au
 lancement suivant (ou quand on y revient), puis se recharge seule depuis l'accueil.
 
 Pour régénérer les icônes : `node tools/make-icons.js`.
