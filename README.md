@@ -47,6 +47,8 @@ avant la fin du temps. Écran penché vers le sol : trouvé. Vers le plafond : p
 - **11 catégories** plus « Tout mélanger » (qui exclut « À mimer »). Mots en anglais pour
   l'instant ; les listes sont rangées par langue dans [js/front.js](js/front.js).
 - Chacun joue à son tour, puis classement ; les scores s'additionnent d'une manche à l'autre.
+- **Sons et musique**, réglables séparément : décompte, réponses (plus aiguës quand on les
+  enchaîne), tic-tac des 10 dernières secondes, gong, fanfare du classement.
 - Les mots déjà vus ne reviennent qu'une fois la catégorie épuisée.
 - Affichage toujours horizontal, même si l'écran est verrouillé en portrait.
 - Le capteur de mouvement demande une adresse HTTPS et, sur iPhone, une autorisation.
@@ -114,6 +116,7 @@ js/app.js                interface, sauvegarde, chronomètre, statistiques
 js/code.js               moteur Code couleur : code secret, évaluation, codes possibles
 js/code-app.js           interface Code couleur
 js/front.js              moteur Mot au front : listes de mots, tirage, inclinaison
+js/front-sound.js        sons et musique de Mot au front (synthétisés, aucun fichier audio)
 js/front-app.js          interface Mot au front
 manifest.webmanifest     métadonnées d'installation
 sw.js                    service worker (fonctionnement hors ligne)
@@ -124,6 +127,6 @@ serve.js                 serveur statique local
 ## Mettre à jour l'app installée
 
 Après modification des fichiers, incrémenter `VERSION` dans [sw.js](sw.js)
-(`sudoku-v3` → `sudoku-v4`) et republier : l'ancien cache est purgé au prochain lancement.
+(`sudoku-v4` → `sudoku-v5`) et republier : l'ancien cache est purgé au prochain lancement.
 
 Pour régénérer les icônes : `node tools/make-icons.js`.

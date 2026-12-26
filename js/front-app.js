@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const E = self.FrontEngine;
+  const S = self.FrontSound;
   const $ = sel => document.querySelector(sel);
   const SEEN_KEY = 'front.seen.v1';
   const SETTINGS_KEY = 'front.settings.v1';
@@ -11,7 +12,7 @@
   const HOLD_MS = 700;       // temps à tenir le téléphone droit pour lancer le décompte
 
   /* ---------- État ---------- */
-  const settings = { time: 60, count: 2, names: [] };   // names garde aussi les joueurs retirés
+  const settings = { time: 60, count: 2, names: [], sound: true, music: true };   // names garde aussi les joueurs retirés
   let match = null;          // { deck, time, players, rounds } : les joueurs passent dans l'ordre
   let round = null;          // tour en cours ou dernier tour joué
   let phase = 'idle';        // idle, ready, count, play, flash
@@ -20,7 +21,7 @@
   let uprightSince = 0;
   let side = 1;              // bord du téléphone qui est en haut : 1 = droit, -1 = gauche
   let tickHandle = null, stepHandle = null, lastTick = 0;
-  let audio = null, wakeLock = null;
+  let wakeLock = null;
 
   /* ---------- Utilitaires ---------- */
   const loadJSON = (key, fallback) => {
@@ -37,23 +38,6 @@
   const totalOf = i => match.rounds.filter(r => r.player === i).reduce((sum, r) => sum + scoreOf(r), 0);
   const nextPlayer = () => match.rounds.length % match.players.length;
   const everyonePlayed = () => match.rounds.length > 0 && nextPlayer() === 0;
-
-  // Celui qui devine ne voit pas l'écran : les sons lui disent que son geste a été pris en compte.
-  function unlockAudio() {
-    try {
-      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      audio.resume();
-    } catch { audio = null; }
-  }
-  function beep(freq, ms, delay = 0) {
-    if (!audio) return;
-    const t = audio.currentTime + delay / 1000, osc = audio.createOscillator(), gain = audio.createGain();
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.25, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + ms / 1000);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(t); osc.stop(t + ms / 1000);
-  }
 
   async function keepAwake() {
     try { wakeLock = await navigator.wakeLock.request('screen'); } catch { wakeLock = null; }
@@ -145,7 +129,7 @@
     phase = 'ready';
     tiltActive = false;
     uprightSince = 0;
-    unlockAudio();
+    S.unlock();
     keepAwake();
     $('#front-stage').classList.remove('hidden');
     showReady();
@@ -162,13 +146,14 @@
     phase = 'count';
     if (n === 0) { play(); return; }
     show(String(n), 'Garde le téléphone droit');
-    beep(520, 120);
+    S.play('count');
     stepHandle = setTimeout(() => countdown(n - 1), 1000);
   }
 
   function play() {
     detector = E.makeTiltDetector();
-    beep(880, 300);
+    S.play('go');
+    S.startMusic();
     lastTick = Date.now();
     tickHandle = setInterval(tick, 100);
     showWord();
@@ -189,9 +174,17 @@
     round.at++;
     phase = 'flash';
     show(found ? 'Trouvé !' : 'Passé', '', kind);
-    if (found) { beep(660, 120); beep(990, 220, 110); } else beep(260, 260);
+    // celui qui devine ne voit pas l'écran : le son lui dit que son geste a été pris en compte
+    if (found) S.play('found', streak()); else S.play('pass');
     buzz(found ? 40 : [20, 40, 20]);
     stepHandle = setTimeout(showWord, FLASH_MS);
+  }
+
+  // bonnes réponses d'affilée, en partant de la dernière
+  function streak() {
+    let n = 0;
+    while (n < round.results.length && round.results[round.results.length - 1 - n].found) n++;
+    return n;
   }
 
   function tick() {
@@ -204,7 +197,8 @@
     if (round.remaining <= 0) { endRound(); return; }
     if (secs !== before) {
       renderControls();
-      if (secs <= 5) beep(520, 80);
+      if (secs === 10) S.hurry();
+      if (secs <= 10) S.play('tick', secs);
     }
   }
 
@@ -215,6 +209,7 @@
     }
     phase = 'idle';
     clearInterval(tickHandle); clearTimeout(stepHandle);
+    S.stopMusic();
     window.removeEventListener('deviceorientation', onTilt);
     releaseAwake();
     $('#front-stage').classList.add('hidden');
@@ -222,7 +217,7 @@
 
   function endRound() {
     stopStage();
-    beep(440, 200); beep(330, 200, 200); beep(220, 500, 400);
+    S.play('end');
     buzz([80, 60, 80]);
     match.rounds.push(round);
     renderResult();
@@ -230,7 +225,7 @@
   }
 
   function quit() {
-    if (phase === 'ready' || phase === 'count') { stopStage(); return; }
+    if (phase === 'ready' || phase === 'count') { stopStage(); S.sleep(); return; }
     endRound();
   }
 
@@ -301,7 +296,10 @@
   }
 
   function next() {
-    if (match.players.length > 1 && everyonePlayed()) { renderRank(); showScreen('screen-front-rank'); }
+    if (match.players.length > 1 && everyonePlayed()) {
+      renderRank(); showScreen('screen-front-rank');
+      S.unlock(); S.play('fanfare');
+    }
     else startRound();
   }
 
@@ -315,7 +313,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     window.scrollTo(0, 0);
   }
-  const goHome = () => showScreen('screen-home');
+  function goHome() { S.sleep(); showScreen('screen-home'); }
 
   /* ---------- Réglages ---------- */
   const nameOf = i => (settings.names[i] || '').trim() || `Joueur ${i + 1}`;
@@ -325,6 +323,10 @@
     if (s.time >= TIME.min && s.time <= TIME.max) settings.time = s.time;
     if (s.count >= PLAYERS.min && s.count <= PLAYERS.max) settings.count = s.count;
     if (Array.isArray(s.names)) settings.names = s.names;
+    for (const key of ['sound', 'music']) {
+      if (typeof s[key] === 'boolean') settings[key] = s[key];
+      S.on[key] = settings[key];
+    }
   }
 
   function changeSetting(key, delta, { min, max }) {
@@ -333,7 +335,20 @@
     renderSettings();
   }
 
+  function toggleSetting(key) {
+    settings[key] = S.on[key] = !settings[key];
+    saveJSON(SETTINGS_KEY, settings);
+    renderSettings();
+    if (key === 'sound' && settings.sound) {
+      S.unlock();
+      setTimeout(() => S.play('found'), 60);
+      setTimeout(() => { if (phase === 'idle') S.sleep(); }, 1000);
+    }
+  }
+
   function renderSettings() {
+    $('#front-sound').setAttribute('aria-checked', settings.sound);
+    $('#front-music').setAttribute('aria-checked', settings.music);
     $('#front-time-value').textContent = fmtTime(settings.time);
     $('#front-time-less').disabled = settings.time <= TIME.min;
     $('#front-time-more').disabled = settings.time >= TIME.max;
@@ -374,6 +389,8 @@
     $('#front-time-more').addEventListener('click', () => changeSetting('time', TIME.step, TIME));
     $('#front-players-less').addEventListener('click', () => changeSetting('count', -1, PLAYERS));
     $('#front-players-more').addEventListener('click', () => changeSetting('count', 1, PLAYERS));
+    $('#front-sound').addEventListener('click', () => toggleSetting('sound'));
+    $('#front-music').addEventListener('click', () => toggleSetting('music'));
     $('#front-decks').addEventListener('click', e => {
       const b = e.target.closest('[data-deck]');
       if (b) startMatch(b.dataset.deck);

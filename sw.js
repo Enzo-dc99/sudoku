@@ -1,5 +1,5 @@
 /* Service worker : le jeu fonctionne entièrement hors ligne. */
-const VERSION = 'sudoku-v3';
+const VERSION = 'sudoku-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/code.js',
   './js/code-app.js',
   './js/front.js',
+  './js/front-sound.js',
   './js/front-app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
