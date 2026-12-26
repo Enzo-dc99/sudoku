@@ -1,4 +1,4 @@
-/* Sons de « Mot au front » : tout est synthétisé avec Web Audio, sans fichier à charger. */
+/* Sons de « Mot au front » et « Mots interdits » : tout est synthétisé avec Web Audio, sans fichier à charger. */
 
 (() => {
   const midi = n => 440 * 2 ** ((n - 69) / 12);
@@ -72,6 +72,10 @@
         tone(330, t, 0.28, { type: 'triangle', to: 165, vol: 0.45 });
         hiss(t, 0.25, { vol: 0.12, freq: 2500, to: 500, type: 'bandpass' });
       },
+      forbidden: t => [0, 0.17].forEach(at => {
+        tone(150, t + at, 0.14, { type: 'sawtooth', vol: 0.5 });
+        tone(159, t + at, 0.14, { type: 'square', vol: 0.25 });
+      }),
       tick: (t, secs) => tone(secs <= 3 ? 1320 : 880, t, 0.06, { type: 'square', vol: 0.4 }),
       end: t => {
         [[110, 1.6, 0.5], [164, 1.3, 0.3], [277, 1, 0.22], [421, 0.7, 0.14]]

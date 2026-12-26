@@ -227,11 +227,12 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
 
 /* ---------- Choix du jeu ---------- */
 .game-switch {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px;
   background: var(--surface-2); border-radius: 14px;
 }
 .game-switch button { padding: 10px 2px; border-radius: 11px; font-size: 14px; white-space: nowrap; font-weight: 600; color: var(--text-dim); }
 .game-switch button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+@media (min-width: 500px) { .game-switch { grid-template-columns: repeat(4, 1fr); } }
 .home-panel { display: flex; flex-direction: column; gap: 14px; }
 
 /* ---------- Code couleur ---------- */
@@ -353,7 +354,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
 .front-taps button { display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 28px 20px; font-size: 18px; font-weight: 600; }
 .front-taps button:last-child { justify-content: flex-end; }
 
-#screen-front, #screen-front-rank { padding: max(8px, env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; width: 100%; height: 100%; min-height: 0; }
+.party-screen { padding: max(8px, env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; width: 100%; height: 100%; min-height: 0; }
 .front-result { text-align: center; padding: 4px 0 12px; }
 .front-total { font-size: 17px; }
 .front-total b { display: block; font-size: 64px; line-height: 1.05; font-variant-numeric: tabular-nums; }
@@ -369,5 +370,35 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
 .front-rank .pts { font-weight: 700; font-variant-numeric: tabular-nums; }
 .front-rank .first { font-weight: 700; }
 .front-actions { padding-top: 12px; }
+
+/* ---------- Mots interdits ---------- */
+.forb-logo { width: 74px; margin: 0 auto 16px; padding-bottom: 8px; background: var(--surface); border: 2px solid var(--line-strong); border-radius: 11px; overflow: hidden; }
+.forb-logo b { display: block; margin-bottom: 8px; background: var(--accent); color: #fff; font-size: 22px; line-height: 32px; }
+.forb-logo i { display: block; width: 38px; height: 4px; margin: 5px auto 0; border-radius: 2px; background: #c2332f; }
+
+.forb-ready { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; text-align: center; padding: 0 12px; color: var(--text-dim); }
+.forb-ready h2 { font-size: 40px; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+
+.forb-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 4px 2px 12px; }
+.forb-top .icon-btn { justify-self: end; font-size: 20px; }
+.forb-team { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.forb-score { font-size: 14px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.forb-time { font-size: 36px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.forb-time.low { color: var(--error); }
+
+.forb-card { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); }
+.forb-word { flex-shrink: 0; display: grid; place-items: center; min-height: 118px; padding: 14px 16px; background: #2450a4; color: #fff; font-weight: 800; line-height: 1.1; text-align: center; text-wrap: balance; }
+.forb-list { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; list-style: none; padding: 10px 16px; text-align: center; font-size: clamp(20px, 3.4vh, 27px); font-weight: 600; line-height: 1.2; }
+.forb-card.flash-found { animation: forb-found .35s ease; }
+.forb-card.flash-forbidden { animation: forb-buzz .35s ease; }
+@keyframes forb-found { 0% { box-shadow: 0 0 0 6px #17764f; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes forb-buzz { 0%, 50% { transform: translateX(-7px); box-shadow: 0 0 0 6px #c2332f; } 25%, 75% { transform: translateX(7px); } 100% { transform: none; box-shadow: 0 0 0 0 transparent; } }
+
+.forb-buttons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; padding-top: 12px; }
+.forb-buttons button { height: 84px; border-radius: 18px; background: var(--surface-2); font-size: 18px; font-weight: 700; }
+.forb-buttons button:active { transform: scale(.96); }
+.forb-buttons .forb-buzz { background: #c2332f; color: #fff; }
+.forb-buttons .forb-found { background: #17764f; color: #fff; }
+.front-list .broken .res { color: var(--error); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

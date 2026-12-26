@@ -131,6 +131,8 @@
     phase = 'ready';
     tiltActive = false;
     uprightSince = 0;
+    S.on.sound = settings.sound;
+    S.on.music = settings.music;
     S.unlock();
     keepAwake();
     $('#front-stage').classList.remove('hidden');
@@ -329,7 +331,6 @@
     if (E.LANGS.includes(s.lang)) settings.lang = s.lang;
     for (const key of ['sound', 'music']) {
       if (typeof s[key] === 'boolean') settings[key] = s[key];
-      S.on[key] = settings[key];
     }
   }
 
@@ -340,10 +341,11 @@
   }
 
   function toggleSetting(key) {
-    settings[key] = S.on[key] = !settings[key];
+    settings[key] = !settings[key];
     saveJSON(SETTINGS_KEY, settings);
     renderSettings();
     if (key === 'sound' && settings.sound) {
+      S.on.sound = true;
       S.unlock();
       setTimeout(() => S.play('found'), 60);
       setTimeout(() => { if (phase === 'idle') S.sleep(); }, 1000);

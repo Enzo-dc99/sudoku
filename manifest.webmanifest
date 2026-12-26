@@ -1,7 +1,7 @@
 {
   "name": "Sudoku",
   "short_name": "Sudoku",
-  "description": "Sudoku (cinq niveaux), Code couleur (déduction) et Mot au front (mots à faire deviner), jouables hors ligne.",
+  "description": "Sudoku (cinq niveaux), Code couleur (déduction), Mot au front et Mots interdits (jeux d’ambiance), jouables hors ligne.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",

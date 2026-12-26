@@ -2,8 +2,8 @@
 
 Jeu de Sudoku en PWA (application web installable) : 5 niveaux, jouable hors ligne,
 sans publicité, sans compte, sans dépendance externe. L'app contient aussi
-**Code couleur**, un jeu de déduction de combinaison de couleurs, et **Mot au front**, un jeu
-d'ambiance à plusieurs (onglets en haut de l'accueil).
+**Code couleur**, un jeu de déduction de combinaison de couleurs, et deux jeux d'ambiance à
+plusieurs, **Mot au front** et **Mots interdits** (onglets en haut de l'accueil).
 
 **▶ Jouer / installer : <https://enzo-dc99.github.io/sudoku/>**
 (sur iPhone, ouvrir ce lien dans Safari → Partager → « Sur l'écran d'accueil »)
@@ -54,6 +54,18 @@ avant la fin du temps. Écran penché vers le sol : trouvé. Vers le plafond : p
 - Le capteur de mouvement demande une adresse HTTPS et, sur iPhone, une autorisation.
   Sans capteur, on touche la moitié droite (trouvé) ou gauche (passer) de l'écran.
 - Clavier sur ordinateur : `Espace` (commencer), `→` (trouvé), `←` (passer), `Échap` (terminer).
+
+## Mots interdits
+
+Un joueur fait deviner un mot à son équipe sans prononcer les mots interdits de la carte.
+Un adversaire surveille l'écran et buzze en cas d'erreur.
+
+- **Points** : trouvé +1, interdit −1, passer 0 ; corrigeables à la fin du tour.
+- **Réglages** : temps par tour (0:30 à 5:00), 2 à 6 équipes nommées, 5 mots interdits par
+  carte ou 3 (facile), sons et musique.
+- **180 cartes en français**, 6 catégories plus « Tout mélanger », dans
+  [js/forbidden.js](js/forbidden.js). Une carte vue ne revient qu'une fois la catégorie épuisée.
+- Clavier sur ordinateur : `→` (trouvé), `↓` (passer), `←` (interdit), `Échap` (terminer).
 
 ## Tester sur l'ordinateur
 
@@ -116,8 +128,10 @@ js/app.js                interface, sauvegarde, chronomètre, statistiques
 js/code.js               moteur Code couleur : code secret, évaluation, codes possibles
 js/code-app.js           interface Code couleur
 js/front.js              moteur Mot au front : listes de mots, tirage, inclinaison
-js/front-sound.js        sons et musique de Mot au front (synthétisés, aucun fichier audio)
+js/front-sound.js        sons et musique des jeux d'ambiance (synthétisés, aucun fichier audio)
 js/front-app.js          interface Mot au front
+js/forbidden.js          moteur Mots interdits : cartes et points
+js/forbidden-app.js      interface Mots interdits
 manifest.webmanifest     métadonnées d'installation
 sw.js                    service worker (fonctionnement hors ligne)
 icons/                   icônes PNG (générées par tools/make-icons.js)
@@ -127,7 +141,7 @@ serve.js                 serveur statique local
 ## Mettre à jour l'app installée
 
 Après modification des fichiers, incrémenter `VERSION` dans [sw.js](sw.js)
-(`sudoku-v6` → `sudoku-v7`) et republier : l'app télécharge la nouvelle version complète au
+(`sudoku-v7` → `sudoku-v8`) et republier : l'app télécharge la nouvelle version complète au
 lancement suivant (ou quand on y revient), puis se recharge seule depuis l'accueil.
 
 Pour régénérer les icônes : `node tools/make-icons.js`.
