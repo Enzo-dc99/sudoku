@@ -2,7 +2,8 @@
 
 Jeu de Sudoku en PWA (application web installable) : 5 niveaux, jouable hors ligne,
 sans publicité, sans compte, sans dépendance externe. L'app contient aussi
-**Code couleur**, un jeu de déduction de combinaison de couleurs (onglet en haut de l'accueil).
+**Code couleur**, un jeu de déduction de combinaison de couleurs, et **Mot au front**, un jeu
+d'ambiance à plusieurs (onglets en haut de l'accueil).
 
 **▶ Jouer / installer : <https://enzo-dc99.github.io/sudoku/>**
 (sur iPhone, ouvrir ce lien dans Safari → Partager → « Sur l'écran d'accueil »)
@@ -36,6 +37,21 @@ mal placés (○), sans dire lesquels.
 - Sauvegarde automatique, statistiques par niveau (record en nombre d'essais).
 - Clavier sur ordinateur : `1`–`8` (couleurs), `Backspace`, `Entrée` (valider), `H` (indice),
   flèches gauche/droite (emplacement).
+
+## Mot au front
+
+Un joueur pose le téléphone sur son front ; les autres lui font deviner un maximum de mots
+avant la fin du temps. Écran penché vers le sol : trouvé. Vers le plafond : passer.
+
+- **Réglages** : temps par joueur (0:30 à 5:00), 1 à 10 joueurs, un nom par joueur.
+- **11 catégories** plus « Tout mélanger » (qui exclut « À mimer »). Mots en anglais pour
+  l'instant ; les listes sont rangées par langue dans [js/front.js](js/front.js).
+- Chacun joue à son tour, puis classement ; les scores s'additionnent d'une manche à l'autre.
+- Les mots déjà vus ne reviennent qu'une fois la catégorie épuisée.
+- Affichage toujours horizontal, même si l'écran est verrouillé en portrait.
+- Le capteur de mouvement demande une adresse HTTPS et, sur iPhone, une autorisation.
+  Sans capteur, on touche la moitié droite (trouvé) ou gauche (passer) de l'écran.
+- Clavier sur ordinateur : `Espace` (commencer), `→` (trouvé), `←` (passer), `Échap` (terminer).
 
 ## Tester sur l'ordinateur
 
@@ -97,6 +113,8 @@ js/sudoku.js             moteur : génération, unicité, notation de difficult�
 js/app.js                interface, sauvegarde, chronomètre, statistiques
 js/code.js               moteur Code couleur : code secret, évaluation, codes possibles
 js/code-app.js           interface Code couleur
+js/front.js              moteur Mot au front : listes de mots, tirage, inclinaison
+js/front-app.js          interface Mot au front
 manifest.webmanifest     métadonnées d'installation
 sw.js                    service worker (fonctionnement hors ligne)
 icons/                   icônes PNG (générées par tools/make-icons.js)
@@ -106,6 +124,6 @@ serve.js                 serveur statique local
 ## Mettre à jour l'app installée
 
 Après modification des fichiers, incrémenter `VERSION` dans [sw.js](sw.js)
-(`sudoku-v2` → `sudoku-v3`) et republier : l'ancien cache est purgé au prochain lancement.
+(`sudoku-v3` → `sudoku-v4`) et republier : l'ancien cache est purgé au prochain lancement.
 
 Pour régénérer les icônes : `node tools/make-icons.js`.

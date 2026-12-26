@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Sudoku</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Sudoku (5 niveaux) et Code couleur, un jeu de déduction, jouables hors ligne.">
+<meta name="description" content="Sudoku (5 niveaux), Code couleur (déduction) et Mot au front (mots à faire deviner), jouables hors ligne.">
 <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,6 +23,7 @@
   <nav class="game-switch" role="tablist" aria-label="Choix du jeu">
     <button role="tab" data-game="sudoku" aria-selected="true">Sudoku</button>
     <button role="tab" data-game="code" aria-selected="false">Code couleur</button>
+    <button role="tab" data-game="front" aria-selected="false">Mot au front</button>
   </nav>
 
   <div id="home-sudoku" class="home-panel">
@@ -73,7 +74,99 @@
     <button id="code-btn-stats" class="btn btn-ghost">Statistiques</button>
   </div>
 
+  <div id="home-front" class="home-panel hidden">
+    <header class="home-header">
+      <div class="front-logo" aria-hidden="true"><span>?</span></div>
+      <h1>Mot au front</h1>
+      <p class="tagline">Fais deviner avant la fin du temps.</p>
+    </header>
+
+    <h2 class="section-title">Réglages</h2>
+    <div class="front-settings">
+      <div class="setting">
+        <span>Temps par joueur</span>
+        <div class="stepper">
+          <button id="front-time-less" aria-label="Moins de temps">−</button>
+          <output id="front-time-value"></output>
+          <button id="front-time-more" aria-label="Plus de temps">+</button>
+        </div>
+      </div>
+      <div class="setting">
+        <span>Joueurs</span>
+        <div class="stepper">
+          <button id="front-players-less" aria-label="Un joueur de moins">−</button>
+          <output id="front-players-value"></output>
+          <button id="front-players-more" aria-label="Un joueur de plus">+</button>
+        </div>
+      </div>
+      <div id="front-names" class="front-names"></div>
+    </div>
+
+    <h2 class="section-title">Catégorie <span class="lang-note">mots en anglais</span></h2>
+    <div id="front-decks" class="deck-grid"></div>
+
+    <details class="rules">
+      <summary>Règles</summary>
+      <p>Un joueur pose le téléphone sur son front, écran vers les autres. Ils lui font deviner le mot affiché, sans le prononcer. Pour « À mimer », ils miment sans parler.</p>
+      <p><b>Trouvé</b> : penche l’écran vers le sol.<br><b>Passer</b> : penche l’écran vers le plafond.<br>Redresse le téléphone entre deux mots.</p>
+      <p>Sans capteur de mouvement, touche la moitié droite de l’écran pour « trouvé », la gauche pour passer.</p>
+    </details>
+  </div>
+
   <p class="hint-install" id="install-hint"></p>
+</section>
+
+<!-- MOT AU FRONT : MANCHE (plein écran, à l'horizontale) -->
+<div id="front-stage" class="front-stage hidden">
+  <div class="front-inner" id="front-inner">
+    <div class="front-top">
+      <span id="front-score"></span>
+      <span id="front-time" class="front-time"></span>
+      <button id="front-quit" class="front-quit" aria-label="Terminer la manche">✕</button>
+    </div>
+    <div class="front-word" id="front-word"><span id="front-text" aria-live="polite"></span></div>
+    <p class="front-foot" id="front-foot"></p>
+    <div class="front-taps" id="front-taps">
+      <button id="front-pass">Passer</button>
+      <button id="front-found">Trouvé</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOT AU FRONT : RÉSULTAT -->
+<section id="screen-front" class="screen">
+  <header class="game-header">
+    <button id="front-back" class="icon-btn" aria-label="Retour au menu">‹</button>
+    <div class="meta"><span id="front-end-deck"></span></div>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <div class="front-result">
+    <h2 id="front-end-player"></h2>
+    <p class="front-total"><b id="front-end-score">0</b> <span id="front-end-label"></span></p>
+    <p class="front-fix">Une erreur ? Touche un mot pour changer son résultat.</p>
+  </div>
+  <div id="front-list" class="front-list"></div>
+  <div class="front-actions">
+    <button id="front-next" class="btn btn-primary"><span class="btn-main" id="front-next-label"></span></button>
+  </div>
+</section>
+
+<!-- MOT AU FRONT : CLASSEMENT -->
+<section id="screen-front-rank" class="screen">
+  <header class="game-header">
+    <button id="front-rank-back" class="icon-btn" aria-label="Retour aux résultats">‹</button>
+    <div class="meta"><span id="front-rank-deck"></span></div>
+    <span class="icon-btn" aria-hidden="true"></span>
+  </header>
+  <div class="front-result">
+    <h2>Classement</h2>
+    <p id="front-rank-winner" class="win-record"></p>
+  </div>
+  <ol id="front-rank" class="front-list front-rank"></ol>
+  <div class="front-actions">
+    <button id="front-again" class="btn btn-primary"><span class="btn-main">Nouvelle manche</span><span class="btn-sub">les scores s’additionnent</span></button>
+    <button id="front-home" class="btn btn-ghost">Nouvelle partie</button>
+  </div>
 </section>
 
 <!-- ÉCRAN CODE COULEUR -->
@@ -198,5 +291,7 @@
 <script src="js/app.js"></script>
 <script src="js/code.js"></script>
 <script src="js/code-app.js"></script>
+<script src="js/front.js"></script>
+<script src="js/front-app.js"></script>
 </body>
 </html>
